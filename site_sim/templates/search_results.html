@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results for "{{ query }}" - Papers with Code{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Search Results</h1>
+        <p class="page-subtitle">
+            {% if total_results %}
+            {{ total_results }} results for "<strong>{{ query }}</strong>"
+            {% else %}
+            Showing results for "<strong>{{ query }}</strong>"
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Search Bar (repeat for convenience) -->
+        <div class="search-results-bar">
+            <form action="{{ url_for('search_results') }}" method="GET" class="search-results-form">
+                <input type="text" name="q" class="search-results-input" placeholder="Search papers, methods, datasets..." value="{{ query }}">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+
+        {% if not results_papers and not results_methods and not results_datasets and not results_tasks %}
+        <div class="empty-state search-empty">
+            <h2 class="empty-state-title">No results found</h2>
+            <p class="empty-state-text">We couldn't find anything matching "<strong>{{ query }}</strong>". Try different keywords or browse our categories.</p>
+            <div class="empty-state-actions">
+                <a href="{{ url_for('papers') }}" class="btn btn-primary">Browse Papers</a>
+                <a href="{{ url_for('methods') }}" class="btn btn-secondary">Browse Methods</a>
+                <a href="{{ url_for('datasets') }}" class="btn btn-secondary">Browse Datasets</a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Papers Results -->
+        {% if results_papers %}
+        <div class="search-results-section">
+            <div class="search-results-section-header">
+                <h2 class="search-results-section-title">
+                    Papers
+                    <span class="section-count">{{ results_papers|length }}</span>
+                </h2>
+                <a href="{{ url_for('papers') }}?q={{ query }}" class="section-link">View all paper results &rarr;</a>
+            </div>
+            <div class="paper-list">
+                {% for paper in results_papers %}
+                <div class="paper-list-item">
+                    <div class="paper-list-content">
+                        <h3 class="paper-list-title">
+                            <a href="{{ url_for('paper_detail', paper_id=paper.id) }}">{{ paper.title_highlighted|safe if paper.title_highlighted else paper.title }}</a>
+                        </h3>
+                        <p class="paper-list-authors">{{ paper.authors|truncate(100) }}</p>
+                        <p class="paper-list-abstract">{{ paper.abstract_highlighted|safe if paper.abstract_highlighted else paper.abstract|truncate(200) }}</p>
+                    </div>
+                    <div class="paper-list-meta">
+                        <span class="paper-list-area area-{{ paper.area|lower|replace(' ', '-') }}">{{ paper.area }}</span>
+                        <span class="paper-list-date">{{ paper.date }}</span>
+                        <span class="paper-list-stars">
+                            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            {{ paper.stars }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Methods Results -->
+        {% if results_methods %}
+        <div class="search-results-section">
+            <div class="search-results-section-header">
+                <h2 class="search-results-section-title">
+                    Methods
+                    <span class="section-count">{{ results_methods|length }}</span>
+                </h2>
+                <a href="{{ url_for('methods') }}?q={{ query }}" class="section-link">View all method results &rarr;</a>
+            </div>
+            <div class="methods-grid methods-grid-compact">
+                {% for method in results_methods %}
+                <div class="method-card">
+                    <div class="method-card-header">
+                        <span class="method-card-category">{{ method.category }}</span>
+                    </div>
+                    <h3 class="method-card-title">
+                        <a href="{{ url_for('method_detail', method_id=method.id) }}">{{ method.name_highlighted|safe if method.name_highlighted else method.name }}</a>
+                    </h3>
+                    <p class="method-card-description">{{ method.description_highlighted|safe if method.description_highlighted else method.description|truncate(120) }}</p>
+                    <div class="method-card-footer">
+                        <span class="method-card-papers">{{ method.paper_count }} papers</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Datasets Results -->
+        {% if results_datasets %}
+        <div class="search-results-section">
+            <div class="search-results-section-header">
+                <h2 class="search-results-section-title">
+                    Datasets
+                    <span class="section-count">{{ results_datasets|length }}</span>
+                </h2>
+                <a href="{{ url_for('datasets') }}?q={{ query }}" class="section-link">View all dataset results &rarr;</a>
+            </div>
+            <div class="dataset-card-grid dataset-card-grid-compact">
+                {% for dataset in results_datasets %}
+                <div class="dataset-card">
+                    <div class="dataset-card-header">
+                        <span class="dataset-card-area area-{{ dataset.area|lower|replace(' ', '-') }}">{{ dataset.area }}</span>
+                    </div>
+                    <h3 class="dataset-card-title">
+                        <a href="{{ url_for('dataset_detail', dataset_id=dataset.id) }}">{{ dataset.name_highlighted|safe if dataset.name_highlighted else dataset.name }}</a>
+                    </h3>
+                    <p class="dataset-card-description">{{ dataset.description_highlighted|safe if dataset.description_highlighted else dataset.description|truncate(120) }}</p>
+                    <div class="dataset-card-footer">
+                        <span class="dataset-card-papers">{{ dataset.paper_count }} papers</span>
+                        <span class="dataset-card-benchmarks">{{ dataset.benchmark_count }} benchmarks</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Tasks Results -->
+        {% if results_tasks %}
+        <div class="search-results-section">
+            <div class="search-results-section-header">
+                <h2 class="search-results-section-title">
+                    Tasks
+                    <span class="section-count">{{ results_tasks|length }}</span>
+                </h2>
+            </div>
+            <div class="task-card-grid task-card-grid-compact">
+                {% for task in results_tasks %}
+                <div class="task-card">
+                    <div class="task-card-header">
+                        <span class="task-card-area area-{{ task.area|lower|replace(' ', '-') }}">{{ task.area }}</span>
+                    </div>
+                    <h3 class="task-card-title">
+                        <a href="{{ url_for('task_detail', task_id=task.id) }}">{{ task.name_highlighted|safe if task.name_highlighted else task.name }}</a>
+                    </h3>
+                    <div class="task-card-footer">
+                        <span class="task-card-papers">{{ task.paper_count }} papers</span>
+                        <span class="task-card-benchmarks">{{ task.benchmark_count }} benchmarks</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

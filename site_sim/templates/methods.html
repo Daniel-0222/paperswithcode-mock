@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Methods - Papers with Code{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Methods</h1>
+        <p class="page-subtitle">Machine learning methods, components, and building blocks</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Category Filter Tabs -->
+        <div class="filter-tabs">
+            <a href="{{ url_for('methods') }}" class="filter-tab {% if not current_category or current_category == 'all' %}active{% endif %}">All</a>
+            <a href="{{ url_for('methods', category='attention') }}" class="filter-tab {% if current_category == 'attention' %}active{% endif %}">Attention</a>
+            <a href="{{ url_for('methods', category='normalization') }}" class="filter-tab {% if current_category == 'normalization' %}active{% endif %}">Normalization</a>
+            <a href="{{ url_for('methods', category='activation') }}" class="filter-tab {% if current_category == 'activation' %}active{% endif %}">Activation Functions</a>
+            <a href="{{ url_for('methods', category='convolution') }}" class="filter-tab {% if current_category == 'convolution' %}active{% endif %}">Convolutions</a>
+            <a href="{{ url_for('methods', category='regularization') }}" class="filter-tab {% if current_category == 'regularization' %}active{% endif %}">Regularization</a>
+            <a href="{{ url_for('methods', category='architecture') }}" class="filter-tab {% if current_category == 'architecture' %}active{% endif %}">Architectures</a>
+            <a href="{{ url_for('methods', category='loss') }}" class="filter-tab {% if current_category == 'loss' %}active{% endif %}">Loss Functions</a>
+        </div>
+
+        <!-- Search Within Methods -->
+        <div class="inline-search">
+            <form action="{{ url_for('methods') }}" method="GET" class="inline-search-form">
+                {% if current_category %}
+                <input type="hidden" name="category" value="{{ current_category }}">
+                {% endif %}
+                <input type="text" name="q" class="inline-search-input" placeholder="Search methods..." value="{{ request.args.get('q', '') }}">
+                <button type="submit" class="inline-search-btn">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+        <!-- Methods Grid -->
+        <div class="methods-grid">
+            {% if methods %}
+                {% for method in methods %}
+                <div class="method-card">
+                    <div class="method-card-header">
+                        <span class="method-card-category">{{ method.category }}</span>
+                    </div>
+                    <h3 class="method-card-title">
+                        <a href="{{ url_for('method_detail', method_id=method.id) }}">{{ method.name }}</a>
+                    </h3>
+                    <p class="method-card-description">{{ method.description|truncate(150) }}</p>
+                    <div class="method-card-footer">
+                        <span class="method-card-papers">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            {{ method.paper_count }} papers
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p class="empty-state-text">No methods found matching your criteria.</p>
+                    <a href="{{ url_for('methods') }}" class="btn btn-primary">View all methods</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination %}
+        <nav class="pagination" aria-label="Methods pagination">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('methods', page=pagination.prev_num, category=current_category) }}" class="pagination-link pagination-prev">&laquo; Previous</a>
+            {% else %}
+            <span class="pagination-link pagination-prev disabled">&laquo; Previous</span>
+            {% endif %}
+
+            <div class="pagination-pages">
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <span class="pagination-link pagination-current">{{ page_num }}</span>
+                        {% else %}
+                        <a href="{{ url_for('methods', page=page_num, category=current_category) }}" class="pagination-link">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span class="pagination-ellipsis">&hellip;</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            {% if pagination.has_next %}
+            <a href="{{ url_for('methods', page=pagination.next_num, category=current_category) }}" class="pagination-link pagination-next">Next &raquo;</a>
+            {% else %}
+            <span class="pagination-link pagination-next disabled">Next &raquo;</span>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

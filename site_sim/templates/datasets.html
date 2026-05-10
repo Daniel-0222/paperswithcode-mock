@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Datasets - Papers with Code{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Datasets</h1>
+        <p class="page-subtitle">Machine learning datasets with benchmarks and evaluation tables</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Area Filter -->
+        <div class="filter-tabs">
+            <a href="{{ url_for('datasets') }}" class="filter-tab {% if not current_area or current_area == 'all' %}active{% endif %}">All</a>
+            <a href="{{ url_for('datasets', area='computer-vision') }}" class="filter-tab {% if current_area == 'computer-vision' %}active{% endif %}">Computer Vision</a>
+            <a href="{{ url_for('datasets', area='nlp') }}" class="filter-tab {% if current_area == 'nlp' %}active{% endif %}">NLP</a>
+            <a href="{{ url_for('datasets', area='audio') }}" class="filter-tab {% if current_area == 'audio' %}active{% endif %}">Audio</a>
+            <a href="{{ url_for('datasets', area='reinforcement-learning') }}" class="filter-tab {% if current_area == 'reinforcement-learning' %}active{% endif %}">Reinforcement Learning</a>
+            <a href="{{ url_for('datasets', area='graphs') }}" class="filter-tab {% if current_area == 'graphs' %}active{% endif %}">Graphs</a>
+            <a href="{{ url_for('datasets', area='medical') }}" class="filter-tab {% if current_area == 'medical' %}active{% endif %}">Medical</a>
+        </div>
+
+        <!-- Search Within Datasets -->
+        <div class="inline-search">
+            <form action="{{ url_for('datasets') }}" method="GET" class="inline-search-form">
+                {% if current_area %}
+                <input type="hidden" name="area" value="{{ current_area }}">
+                {% endif %}
+                <input type="text" name="q" class="inline-search-input" placeholder="Search datasets..." value="{{ request.args.get('q', '') }}">
+                <button type="submit" class="inline-search-btn">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+        <!-- Datasets Grid -->
+        <div class="dataset-card-grid">
+            {% if datasets %}
+                {% for dataset in datasets %}
+                <div class="dataset-card">
+                    <div class="dataset-card-header">
+                        <span class="dataset-card-area area-{{ dataset.area|lower|replace(' ', '-') }}">{{ dataset.area }}</span>
+                    </div>
+                    <h3 class="dataset-card-title">
+                        <a href="{{ url_for('dataset_detail', dataset_id=dataset.id) }}">{{ dataset.name }}</a>
+                    </h3>
+                    <p class="dataset-card-description">{{ dataset.description|truncate(150) }}</p>
+                    <div class="dataset-card-footer">
+                        <span class="dataset-card-papers">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            {{ dataset.paper_count }} papers
+                        </span>
+                        <span class="dataset-card-benchmarks">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                            {{ dataset.benchmark_count }} benchmarks
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p class="empty-state-text">No datasets found matching your criteria.</p>
+                    <a href="{{ url_for('datasets') }}" class="btn btn-primary">View all datasets</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination %}
+        <nav class="pagination" aria-label="Datasets pagination">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('datasets', page=pagination.prev_num, area=current_area) }}" class="pagination-link pagination-prev">&laquo; Previous</a>
+            {% else %}
+            <span class="pagination-link pagination-prev disabled">&laquo; Previous</span>
+            {% endif %}
+
+            <div class="pagination-pages">
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <span class="pagination-link pagination-current">{{ page_num }}</span>
+                        {% else %}
+                        <a href="{{ url_for('datasets', page=page_num, area=current_area) }}" class="pagination-link">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span class="pagination-ellipsis">&hellip;</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            {% if pagination.has_next %}
+            <a href="{{ url_for('datasets', page=pagination.next_num, area=current_area) }}" class="pagination-link pagination-next">Next &raquo;</a>
+            {% else %}
+            <span class="pagination-link pagination-next disabled">Next &raquo;</span>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

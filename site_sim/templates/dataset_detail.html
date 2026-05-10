@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}{{ dataset.name }} - Datasets - Papers with Code{% endblock %}
+
+{% block content %}
+<section class="detail-page">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a href="{{ url_for('datasets') }}" class="breadcrumb-link">Datasets</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">{{ dataset.name }}</span>
+        </nav>
+
+        <!-- Dataset Header -->
+        <div class="detail-header">
+            <div class="detail-meta-top">
+                <span class="detail-area-badge area-{{ dataset.area|lower|replace(' ', '-') }}">{{ dataset.area }}</span>
+            </div>
+            <h1 class="detail-title">{{ dataset.name }}</h1>
+            <p class="detail-description-text">{{ dataset.description }}</p>
+            {% if dataset.homepage %}
+            <div class="detail-actions">
+                <a href="{{ dataset.homepage }}" class="btn btn-primary" target="_blank">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    Dataset Homepage
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Benchmark Results / Leaderboard -->
+        <div class="detail-section">
+            <h2 class="detail-section-title">
+                Benchmark Results (Leaderboard)
+                <span class="section-count">{{ dataset.benchmarks|length if dataset.benchmarks else 0 }}</span>
+            </h2>
+            {% if dataset.benchmarks %}
+                {% for benchmark in dataset.benchmarks %}
+                <div class="benchmark-group">
+                    <h3 class="benchmark-task-name">{{ benchmark.task_name }}</h3>
+                    <p class="benchmark-metric-label">Metric: <strong>{{ benchmark.metric }}</strong></p>
+                    <div class="leaderboard-table-wrapper">
+                        <table class="leaderboard-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-rank">Rank</th>
+                                    <th class="col-model">Model</th>
+                                    <th class="col-paper">Paper</th>
+                                    <th class="col-value">{{ benchmark.metric }}</th>
+                                    <th class="col-code">Code</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in benchmark.entries %}
+                                <tr class="{% if loop.index <= 3 %}top-rank{% endif %}">
+                                    <td class="col-rank">
+                                        {% if loop.index == 1 %}
+                                        <span class="rank-badge rank-1">1</span>
+                                        {% elif loop.index == 2 %}
+                                        <span class="rank-badge rank-2">2</span>
+                                        {% elif loop.index == 3 %}
+                                        <span class="rank-badge rank-3">3</span>
+                                        {% else %}
+                                        <span class="rank-text">{{ loop.index }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="col-model">
+                                        <strong>{{ entry.model_name }}</strong>
+                                    </td>
+                                    <td class="col-paper">
+                                        {% if entry.paper_id %}
+                                        <a href="{{ url_for('paper_detail', paper_id=entry.paper_id) }}">{{ entry.paper_title|truncate(60) }}</a>
+                                        {% else %}
+                                        {{ entry.paper_title|truncate(60) }}
+                                        {% endif %}
+                                    </td>
+                                    <td class="col-value result-value">{{ entry.value }}</td>
+                                    <td class="col-code">
+                                        {% if entry.has_code %}
+                                        <span class="badge badge-code">Code</span>
+                                        {% else %}
+                                        <span class="badge badge-no-code">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <p class="empty-section-text">No benchmark results available for this dataset.</p>
+            {% endif %}
+        </div>
+
+        <!-- Papers Using This Dataset -->
+        <div class="detail-section">
+            <h2 class="detail-section-title">
+                Papers Using {{ dataset.name }}
+                <span class="section-count">{{ dataset.papers|length if dataset.papers else 0 }}</span>
+            </h2>
+            {% if dataset.papers %}
+            <div class="paper-list">
+                {% for paper in dataset.papers %}
+                <div class="paper-list-item">
+                    <div class="paper-list-content">
+                        <h3 class="paper-list-title">
+                            <a href="{{ url_for('paper_detail', paper_id=paper.id) }}">{{ paper.title }}</a>
+                        </h3>
+                        <p class="paper-list-authors">{{ paper.authors|truncate(100) }}</p>
+                    </div>
+                    <div class="paper-list-meta">
+                        <span class="paper-list-date">{{ paper.date }}</span>
+                        <span class="paper-list-stars">
+                            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            {{ paper.stars }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-section-text">No papers currently linked to this dataset.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

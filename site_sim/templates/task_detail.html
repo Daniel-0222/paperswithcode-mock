@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}{{ task.name }} - Tasks - Papers with Code{% endblock %}
+
+{% block content %}
+<section class="detail-page">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a href="{{ url_for('tasks') }}" class="breadcrumb-link">Tasks</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">{{ task.name }}</span>
+        </nav>
+
+        <!-- Task Header -->
+        <div class="detail-header">
+            <div class="detail-meta-top">
+                <span class="detail-area-badge area-{{ task.area|lower|replace(' ', '-') }}">{{ task.area }}</span>
+            </div>
+            <h1 class="detail-title">{{ task.name }}</h1>
+            {% if task.description %}
+            <p class="detail-description-text">{{ task.description }}</p>
+            {% endif %}
+        </div>
+
+        <!-- SOTA Table -->
+        <div class="detail-section">
+            <h2 class="detail-section-title">
+                State-of-the-Art Results
+                <span class="section-count">{{ task.sota_entries|length if task.sota_entries else 0 }}</span>
+            </h2>
+            {% if task.sota_entries %}
+            <div class="sota-table-wrapper">
+                <table class="sota-table">
+                    <thead>
+                        <tr>
+                            <th>Dataset</th>
+                            <th>Metric</th>
+                            <th>Best Model</th>
+                            <th>Best Value</th>
+                            <th>Paper</th>
+                            <th>Year</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in task.sota_entries %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('dataset_detail', dataset_id=entry.dataset_id) }}">{{ entry.dataset_name }}</a>
+                            </td>
+                            <td>{{ entry.metric }}</td>
+                            <td><strong>{{ entry.model_name }}</strong></td>
+                            <td class="result-value">{{ entry.value }}</td>
+                            <td>
+                                {% if entry.paper_id %}
+                                <a href="{{ url_for('paper_detail', paper_id=entry.paper_id) }}">{{ entry.paper_title|truncate(50) }}</a>
+                                {% else %}
+                                {{ entry.paper_title|truncate(50) }}
+                                {% endif %}
+                            </td>
+                            <td>{{ entry.year }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-section-text">No SOTA results available for this task.</p>
+            {% endif %}
+        </div>
+
+        <!-- Subtasks (if any) -->
+        {% if task.subtasks %}
+        <div class="detail-section">
+            <h2 class="detail-section-title">Subtasks</h2>
+            <div class="task-card-grid task-card-grid-compact">
+                {% for subtask in task.subtasks %}
+                <div class="task-card">
+                    <h3 class="task-card-title">
+                        <a href="{{ url_for('task_detail', task_id=subtask.id) }}">{{ subtask.name }}</a>
+                    </h3>
+                    <div class="task-card-footer">
+                        <span class="task-card-papers">{{ subtask.paper_count }} papers</span>
+                        <span class="task-card-benchmarks">{{ subtask.benchmark_count }} benchmarks</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Papers Related to This Task -->
+        <div class="detail-section">
+            <h2 class="detail-section-title">
+                Papers
+                <span class="section-count">{{ task.papers|length if task.papers else 0 }}</span>
+            </h2>
+            {% if task.papers %}
+            <div class="paper-list">
+                {% for paper in task.papers %}
+                <div class="paper-list-item">
+                    <div class="paper-list-content">
+                        <h3 class="paper-list-title">
+                            <a href="{{ url_for('paper_detail', paper_id=paper.id) }}">{{ paper.title }}</a>
+                        </h3>
+                        <p class="paper-list-authors">{{ paper.authors|truncate(100) }}</p>
+                        <p class="paper-list-abstract">{{ paper.abstract|truncate(180) }}</p>
+                    </div>
+                    <div class="paper-list-meta">
+                        <span class="paper-list-date">{{ paper.date }}</span>
+                        <span class="paper-list-stars">
+                            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            {{ paper.stars }}
+                        </span>
+                        {% if paper.code_count > 0 %}
+                        <span class="paper-list-code">
+                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                            {{ paper.code_count }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-section-text">No papers currently linked to this task.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

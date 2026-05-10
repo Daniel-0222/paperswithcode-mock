@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}{{ method.name }} - Methods - Papers with Code{% endblock %}
+
+{% block content %}
+<section class="detail-page">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a href="{{ url_for('methods') }}" class="breadcrumb-link">Methods</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{{ url_for('methods', category=method.category|lower) }}" class="breadcrumb-link">{{ method.category }}</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">{{ method.name }}</span>
+        </nav>
+
+        <!-- Method Header -->
+        <div class="detail-header">
+            <div class="detail-meta-top">
+                <span class="detail-category-badge">{{ method.category }}</span>
+            </div>
+            <h1 class="detail-title">{{ method.name }}</h1>
+        </div>
+
+        <!-- Full Description -->
+        <div class="detail-section">
+            <h2 class="detail-section-title">Description</h2>
+            <div class="detail-description">
+                <p>{{ method.full_description }}</p>
+            </div>
+        </div>
+
+        <!-- Papers Using This Method -->
+        <div class="detail-section">
+            <h2 class="detail-section-title">
+                Papers Using {{ method.name }}
+                <span class="section-count">{{ method.papers|length if method.papers else 0 }}</span>
+            </h2>
+            {% if method.papers %}
+            <div class="paper-list">
+                {% for paper in method.papers %}
+                <div class="paper-list-item">
+                    <div class="paper-list-content">
+                        <h3 class="paper-list-title">
+                            <a href="{{ url_for('paper_detail', paper_id=paper.id) }}">{{ paper.title }}</a>
+                        </h3>
+                        <p class="paper-list-authors">{{ paper.authors|truncate(100) }}</p>
+                        <p class="paper-list-abstract">{{ paper.abstract|truncate(200) }}</p>
+                    </div>
+                    <div class="paper-list-meta">
+                        <span class="paper-list-area area-{{ paper.area|lower|replace(' ', '-') }}">{{ paper.area }}</span>
+                        <span class="paper-list-date">{{ paper.date }}</span>
+                        <span class="paper-list-stars">
+                            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            {{ paper.stars }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-section-text">No papers currently linked to this method.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

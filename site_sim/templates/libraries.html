@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Libraries - Papers with Code{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Libraries</h1>
+        <p class="page-subtitle">Popular open-source machine learning libraries and frameworks</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Filter by Language -->
+        <div class="filter-tabs">
+            <a href="{{ url_for('libraries') }}" class="filter-tab {% if not current_language or current_language == 'all' %}active{% endif %}">All</a>
+            <a href="{{ url_for('libraries', language='python') }}" class="filter-tab {% if current_language == 'python' %}active{% endif %}">Python</a>
+            <a href="{{ url_for('libraries', language='javascript') }}" class="filter-tab {% if current_language == 'javascript' %}active{% endif %}">JavaScript</a>
+            <a href="{{ url_for('libraries', language='c++') }}" class="filter-tab {% if current_language == 'c++' %}active{% endif %}">C++</a>
+            <a href="{{ url_for('libraries', language='julia') }}" class="filter-tab {% if current_language == 'julia' %}active{% endif %}">Julia</a>
+            <a href="{{ url_for('libraries', language='rust') }}" class="filter-tab {% if current_language == 'rust' %}active{% endif %}">Rust</a>
+        </div>
+
+        <!-- Libraries Grid -->
+        <div class="libraries-grid">
+            {% if libraries %}
+                {% for library in libraries %}
+                <div class="library-card">
+                    <div class="library-card-header">
+                        <h3 class="library-card-title">
+                            {% if library.url %}
+                            <a href="{{ library.url }}" target="_blank">{{ library.name }}</a>
+                            {% else %}
+                            {{ library.name }}
+                            {% endif %}
+                        </h3>
+                        <span class="library-card-language language-{{ library.language|lower|replace('+', 'plus') }}">{{ library.language }}</span>
+                    </div>
+                    <p class="library-card-description">{{ library.description|truncate(180) }}</p>
+                    <div class="library-card-footer">
+                        <span class="library-card-papers">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            {{ library.paper_count }} papers
+                        </span>
+                        {% if library.stars %}
+                        <span class="library-card-stars">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            {{ library.stars }}
+                        </span>
+                        {% endif %}
+                        {% if library.url %}
+                        <a href="{{ library.url }}" class="library-card-link" target="_blank">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                            Visit
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p class="empty-state-text">No libraries found matching your criteria.</p>
+                    <a href="{{ url_for('libraries') }}" class="btn btn-primary">View all libraries</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination %}
+        <nav class="pagination" aria-label="Libraries pagination">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('libraries', page=pagination.prev_num, language=current_language) }}" class="pagination-link pagination-prev">&laquo; Previous</a>
+            {% else %}
+            <span class="pagination-link pagination-prev disabled">&laquo; Previous</span>
+            {% endif %}
+
+            <div class="pagination-pages">
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <span class="pagination-link pagination-current">{{ page_num }}</span>
+                        {% else %}
+                        <a href="{{ url_for('libraries', page=page_num, language=current_language) }}" class="pagination-link">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span class="pagination-ellipsis">&hellip;</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            {% if pagination.has_next %}
+            <a href="{{ url_for('libraries', page=pagination.next_num, language=current_language) }}" class="pagination-link pagination-next">Next &raquo;</a>
+            {% else %}
+            <span class="pagination-link pagination-next disabled">Next &raquo;</span>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

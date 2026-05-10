@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}State-of-the-Art - Papers with Code{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">State-of-the-Art</h1>
+        <p class="page-subtitle">Tracking progress in Machine Learning across tasks and datasets</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        {% if sota_by_area %}
+            {% for area_name, area_tasks in sota_by_area.items() %}
+            <div class="sota-area-group">
+                <h2 class="sota-area-title">{{ area_name }}</h2>
+                <div class="sota-entries-grid">
+                    {% for entry in area_tasks %}
+                    <div class="sota-entry-card">
+                        <div class="sota-entry-header">
+                            <h3 class="sota-entry-task">
+                                <a href="{{ url_for('task_detail', task_id=entry.task_id) }}">{{ entry.task_name }}</a>
+                            </h3>
+                            {% if entry.dataset_name %}
+                            <span class="sota-entry-dataset">on {{ entry.dataset_name }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="sota-entry-body">
+                            <div class="sota-entry-model">
+                                <span class="sota-entry-label">Best Model</span>
+                                <span class="sota-entry-value">{{ entry.best_model }}</span>
+                            </div>
+                            <div class="sota-entry-score">
+                                <span class="sota-entry-label">{{ entry.metric }}</span>
+                                <span class="sota-entry-value result-value">{{ entry.best_score }}</span>
+                            </div>
+                        </div>
+                        <div class="sota-entry-footer">
+                            {% if entry.paper_id %}
+                            <a href="{{ url_for('paper_detail', paper_id=entry.paper_id) }}" class="sota-entry-paper-link">View Paper</a>
+                            {% endif %}
+                            <a href="{{ url_for('task_detail', task_id=entry.task_id) }}" class="sota-entry-table-link">Full Table &rarr;</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <!-- Flat SOTA list -->
+            {% if sota_entries %}
+            <div class="sota-table-wrapper">
+                <table class="sota-table sota-overview-table">
+                    <thead>
+                        <tr>
+                            <th>Area</th>
+                            <th>Task</th>
+                            <th>Dataset</th>
+                            <th>Best Model</th>
+                            <th>Metric</th>
+                            <th>Best Score</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in sota_entries %}
+                        <tr>
+                            <td>
+                                <span class="area-badge-sm area-{{ entry.area|lower|replace(' ', '-') }}">{{ entry.area }}</span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('task_detail', task_id=entry.task_id) }}">{{ entry.task_name }}</a>
+                            </td>
+                            <td>
+                                {% if entry.dataset_id %}
+                                <a href="{{ url_for('dataset_detail', dataset_id=entry.dataset_id) }}">{{ entry.dataset_name }}</a>
+                                {% else %}
+                                {{ entry.dataset_name }}
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ entry.best_model }}</strong></td>
+                            <td>{{ entry.metric }}</td>
+                            <td class="result-value">{{ entry.best_score }}</td>
+                            <td>
+                                <a href="{{ url_for('task_detail', task_id=entry.task_id) }}" class="btn btn-sm btn-outline">View All</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state-text">No SOTA entries available yet.</p>
+            </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Papers - Papers with Code{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Papers</h1>
+        <p class="page-subtitle">Browse the latest machine learning papers with code implementations</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Area Filter Tabs -->
+        <div class="filter-tabs">
+            <a href="{{ url_for('papers') }}" class="filter-tab {% if not current_area or current_area == 'all' %}active{% endif %}">All</a>
+            <a href="{{ url_for('papers', area='computer-vision') }}" class="filter-tab {% if current_area == 'computer-vision' %}active{% endif %}">Computer Vision</a>
+            <a href="{{ url_for('papers', area='nlp') }}" class="filter-tab {% if current_area == 'nlp' %}active{% endif %}">NLP</a>
+            <a href="{{ url_for('papers', area='audio') }}" class="filter-tab {% if current_area == 'audio' %}active{% endif %}">Audio</a>
+            <a href="{{ url_for('papers', area='reinforcement-learning') }}" class="filter-tab {% if current_area == 'reinforcement-learning' %}active{% endif %}">Reinforcement Learning</a>
+            <a href="{{ url_for('papers', area='graphs') }}" class="filter-tab {% if current_area == 'graphs' %}active{% endif %}">Graphs</a>
+        </div>
+
+        <!-- Sort Options -->
+        <div class="sort-bar">
+            <span class="sort-label">Sort by:</span>
+            <a href="{{ url_for('papers', area=current_area, sort='trending') }}" class="sort-option {% if current_sort == 'trending' or not current_sort %}active{% endif %}">Trending</a>
+            <a href="{{ url_for('papers', area=current_area, sort='latest') }}" class="sort-option {% if current_sort == 'latest' %}active{% endif %}">Latest</a>
+            <a href="{{ url_for('papers', area=current_area, sort='stars') }}" class="sort-option {% if current_sort == 'stars' %}active{% endif %}">Most Stars</a>
+        </div>
+
+        <!-- Papers List -->
+        <div class="papers-list">
+            {% if papers %}
+                {% for paper in papers %}
+                <article class="paper-item">
+                    <div class="paper-item-main">
+                        <h2 class="paper-item-title">
+                            <a href="{{ url_for('paper_detail', paper_id=paper.id) }}">{{ paper.title }}</a>
+                        </h2>
+                        <p class="paper-item-authors">
+                            {{ paper.authors|truncate(120) }}
+                        </p>
+                        <p class="paper-item-abstract">
+                            {{ paper.abstract|truncate(250) }}
+                        </p>
+                        <div class="paper-item-tags">
+                            <span class="paper-item-area area-{{ paper.area|lower|replace(' ', '-') }}">{{ paper.area }}</span>
+                            <span class="paper-item-date">{{ paper.date }}</span>
+                        </div>
+                    </div>
+                    <div class="paper-item-sidebar">
+                        <div class="paper-item-stars">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            <span>{{ paper.stars }}</span>
+                        </div>
+                        {% if paper.code_count > 0 %}
+                        <div class="paper-item-code-badge">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                            <span>{{ paper.code_count }} code</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p class="empty-state-text">No papers found matching your criteria.</p>
+                    <a href="{{ url_for('papers') }}" class="btn btn-primary">View all papers</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination %}
+        <nav class="pagination" aria-label="Papers pagination">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('papers', page=pagination.prev_num, area=current_area, sort=current_sort) }}" class="pagination-link pagination-prev">&laquo; Previous</a>
+            {% else %}
+            <span class="pagination-link pagination-prev disabled">&laquo; Previous</span>
+            {% endif %}
+
+            <div class="pagination-pages">
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <span class="pagination-link pagination-current">{{ page_num }}</span>
+                        {% else %}
+                        <a href="{{ url_for('papers', page=page_num, area=current_area, sort=current_sort) }}" class="pagination-link">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span class="pagination-ellipsis">&hellip;</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            {% if pagination.has_next %}
+            <a href="{{ url_for('papers', page=pagination.next_num, area=current_area, sort=current_sort) }}" class="pagination-link pagination-next">Next &raquo;</a>
+            {% else %}
+            <span class="pagination-link pagination-next disabled">Next &raquo;</span>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
